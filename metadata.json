@@ -1,0 +1,6 @@
+{
+  "name": "Clínica Integrada — Gestão Assistencial",
+  "description": "Sistema web moderno de gestão clínica com agenda em tempo real, cadastro de pacientes conforme a LGPD, equipe assistencial e relatórios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

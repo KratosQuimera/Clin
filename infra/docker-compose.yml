@@ -1,0 +1,48 @@
+services:
+  clinica-api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    container_name: clinica-api
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SQLITE_DB_PATH: /var/lib/clinica/clinica.db
+      SESSION_SECRET: ${SESSION_SECRET:?Defina SESSION_SECRET no arquivo .env}
+      CLINIC_ADMIN_USERNAME: ${CLINIC_ADMIN_USERNAME:-admin}
+      CLINIC_ADMIN_FULLNAME: ${CLINIC_ADMIN_FULLNAME:-Administrador da Clínica}
+      CLINIC_ADMIN_PASSCODE: ${CLINIC_ADMIN_PASSCODE:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://localhost}
+    volumes:
+      # IMPORTANTE: Sempre apontar para disco local (NVMe/SSD) do servidor, nunca pasta de rede SMB/NFS.
+      - ${CLINIC_DATA_DIR:-/var/lib/clinica-data}:/var/lib/clinica
+    networks:
+      - clinica-net
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.frontend
+    container_name: clinica-https
+    restart: unless-stopped
+    depends_on:
+      clinica-api:
+        condition: service_healthy
+    environment:
+      CLINIC_DOMAIN: ${CLINIC_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - clinica-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  clinica-net:
+    driver: bridge
